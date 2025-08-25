@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>To-Do List App</title>
+  <style>
+    /* General Reset */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: #f4f6f9;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 40px;
+    }
+
+    .todo-container {
+      width: 100%;
+      max-width: 450px;
+      background: #fff;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .todo-form {
+      display: flex;
+      margin-bottom: 20px;
+    }
+
+    .todo-form input {
+      flex: 1;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px 0 0 8px;
+      outline: none;
+      font-size: 16px;
+    }
+
+    .todo-form button {
+      background: #4cafef;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      font-size: 16px;
+      border-radius: 0 8px 8px 0;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .todo-form button:hover {
+      background: #3794d9;
+    }
+
+    ul {
+      list-style: none;
+    }
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f9f9f9;
+      padding: 12px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      transition: 0.3s;
+    }
+
+    li.completed {
+      text-decoration: line-through;
+      color: #999;
+      background: #e0e0e0;
+    }
+
+    .task-actions button {
+      margin-left: 8px;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .edit-btn {
+      background: #ffc107;
+      color: white;
+    }
+
+    .delete-btn {
+      background: #e53935;
+      color: white;
+    }
+
+    .complete-btn {
+      background: #4caf50;
+      color: white;
+    }
+
+    .task-actions button:hover {
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+  <div class="todo-container">
+    <h2>✅ To-Do List</h2>
+    <form class="todo-form" id="todo-form">
+      <input type="text" id="task-input" placeholder="Add a new task..." required>
+      <button type="submit">Add</button>
+    </form>
+    <ul id="task-list"></ul>
+  </div>
+
+  <script>
+    const form = document.getElementById("todo-form");
+    const taskInput = document.getElementById("task-input");
+    const taskList = document.getElementById("task-list");
+
+    // Load tasks from localStorage
+    document.addEventListener("DOMContentLoaded", loadTasks);
+
+    // Add Task
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const taskText = taskInput.value.trim();
+      if (taskText !== "") {
+        addTask(taskText);
+        saveTask(taskText);
+        taskInput.value = "";
+      }
+    });
+
+    function addTask(text, completed = false) {
+      const li = document.createElement("li");
+      if (completed) li.classList.add("completed");
+      li.innerHTML = `
+        <span class="task-text">${text}</span>
+        <div class="task-actions">
+          <button class="complete-btn">✔</button>
+          <button class="edit-btn">✎</button>
+          <button class="delete-btn">🗑</button>
+        </div>
+      `;
+
+      // Complete
+      li.querySelector(".complete-btn").addEventListener("click", () => {
+        li.classList.toggle("completed");
+        updateLocalStorage();
+      });
+
+      // Edit
+      li.querySelector(".edit-btn").addEventListener("click", () => {
+        const newText = prompt("Edit Task:", text);
+        if (newText) {
+          li.querySelector(".task-text").textContent = newText;
+          updateLocalStorage();
+        }
+      });
+
+      // Delete
+      li.querySelector(".delete-btn").addEventListener("click", () => {
+        li.remove();
+        updateLocalStorage();
+      });
+
+      taskList.appendChild(li);
+    }
+
+    // Save task to localStorage
+    function saveTask(task) {
+      let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+      tasks.push({ text: task, completed: false });
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    // Load tasks from localStorage
+    function loadTasks() {
+      let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+      tasks.forEach((task) => addTask(task.text, task.completed));
+    }
+
+    // Update localStorage after edit/delete/complete
+    function updateLocalStorage() {
+      const tasks = [];
+      document.querySelectorAll("#task-list li").forEach((li) => {
+        tasks.push({
+          text: li.querySelector(".task-text").textContent,
+          completed: li.classList.contains("completed"),
+        });
+      });
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+  </script>
+</body>
+</html>
